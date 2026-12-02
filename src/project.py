@@ -1,5 +1,43 @@
 import pygame
 import os
+import random
+
+class Tile():
+    def __init__(self, hasBomb):
+        self.hasBomb = hasBomb
+        self.clicked = False
+        self.flagged = False
+
+    def getHasBomb(self):
+        return self.hasBomb
+
+    def getClicked(self):
+        return self.clicked
+
+    def getFlagged(self):
+        return self.flagged
+
+class Board():
+    def __init__(self, size, prob):
+        self.size = size
+        self.prob = prob
+        self.setBoard()
+
+    def setBoard(self):
+        self.board = []
+        for row in range(self.size[0]):
+            row = []
+            for col in range(self.size[1]):
+                hasBomb = random.random() < self.prob
+                tile = Tile(hasBomb)
+                row.append(tile)
+            self.board.append(row)
+
+    def getSize(self):
+        return self.size
+
+    def getTile(self, index):
+        return self.board[index[0]][index[1]]
 
 class Game():
     def __init__(self, board, screenSize):
@@ -24,7 +62,8 @@ class Game():
         topLeft = (0, 0)
         for row in range(self.board.getSize()[0]):
             for col in range(self.board.getSize()[1]):
-                image = self.images["BlankTile"]
+                tile = self.board.getTile((row, col))
+                image = self.getImage(tile)
                 self.screen.blit(image, topLeft)
                 topLeft = topLeft[0] + self.tileSize[0], topLeft[1]
             topLeft = 0, topLeft[1] + self.tileSize[1]
@@ -38,26 +77,14 @@ class Game():
             image = pygame.transform.scale(image, self.tileSize)
             self.images[fileName.split(".")[0]] = image
 
-class Board():
-    def __init__(self, size):
-        self.size = size
-        self.setBoard()
-
-    def setBoard(self):
-        self.board = []
-        for row in range(self.size[0]):
-            row = []
-            for col in range(self.size[1]):
-                tile = None
-                row.append(tile)
-            self.board.append(row)
-
-    def getSize(self):
-        return self.size
+    def getImage(self, tile):
+        string = "TileMine" if tile.getHasBomb() else "BlankTile"
+        return self.images[string]
 
 if __name__ == '__main__':
-    size = (9, 9)
-    board = Board(size)
+    size = (16, 16)
+    prob = 0.5
+    board = Board(size, prob)
     screenSize = (800, 800)
     game = Game(board, screenSize)
     game.run()
