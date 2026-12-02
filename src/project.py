@@ -53,3 +53,10 @@ class Game():
             image = pygame.image.load(r"Assets/" + fileName)
             image = pygame.transform.scale(image,self.tileSize)
             self.images[fileName.split(".")[0]] = image
+
+def main():
+    size = (16, 16)
+    board = Board(size)
+    screenSize = (800, 800)
+    game = Game(board, screenSize)
+    game.run()
