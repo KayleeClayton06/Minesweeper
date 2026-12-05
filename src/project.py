@@ -30,6 +30,9 @@ class Tile():
     def getNumAround(self):
         return self.numAround
 
+    def toggleFlag(self):
+        self.flagged = not self.flagged
+
 class Board():
     def __init__(self, size, prob):
         self.size = size
@@ -71,6 +74,13 @@ class Board():
     def getTile(self, index):
         return self.board[index[0]][index[1]]
 
+    def handleClick(self, tile, flag):
+        if (tile.getClicked() or (not flag and tile.getFlagged())):
+            return
+        if (flag):
+            tile.toggleFlag()
+            return
+
 class Game():
     def __init__(self, board, screenSize):
         self.board = board
@@ -86,6 +96,10 @@ class Game():
             for event in pygame.event.get():
                 if (event.type == pygame.QUIT):
                     running = False
+                if (event.type == pygame.MOUSEBUTTONDOWN):
+                    position = pygame.mouse.get_pos()
+                    rightClick = pygame.mouse.get_pressed()[2]
+                    self.handleClick(position, rightClick)
             self.draw()
             pygame.display.flip()
         pygame.quit()
@@ -114,8 +128,13 @@ class Game():
         if (tile.getClicked()):
             pass
         else:
-            string = "BlankTile"
+            string = "TileFlag" if tile.getFlagged() else "BlankTile"
         return self.images[string]
+
+    def handleClick(self, position, rightClick):
+        index = position[1] // self.tileSize[1], position[0] // self.tileSize[0]
+        tile = self.board.getTile(index)
+        self.board.handleClick(tile, rightClick)
 
 if __name__ == '__main__':
     size = (16, 16)
