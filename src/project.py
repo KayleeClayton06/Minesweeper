@@ -33,11 +33,28 @@ class Tile():
     def toggleFlag(self):
         self.flagged = not self.flagged
 
+    def click(self):
+        self.clicked = True
+
+    def getNeighbors(self):
+        return self.neighbors
+
+
 class Board():
     def __init__(self, size, prob):
         self.size = size
+        self.lost = False
+        self.won = False
+        self.numClicked = 0
+        self.numNonBombs = 0
         self.prob = prob
         self.setBoard()
+
+    def getLost(self):
+        return self.lost
+
+    def getWon(self):
+        return self.numNonBombs == self.numClicked
 
     def setBoard(self):
         self.board = []
@@ -45,6 +62,8 @@ class Board():
             row = []
             for col in range(self.size[1]):
                 hasBomb = random.random() < self.prob
+                if (not hasBomb):
+                    self.numNonBombs += 1
                 tile = Tile(hasBomb)
                 row.append(tile)
             self.board.append(row)
@@ -80,6 +99,16 @@ class Board():
         if (flag):
             tile.toggleFlag()
             return
+        tile.click()
+        if (tile.getHasBomb()):
+            self.lost = True
+            return
+        self.numClicked += 1
+        if (tile.getNumAround() != 0):
+            return
+        for neighbor in tile.getNeighbors():
+            if (not neighbor.getHasBomb() and not neighbor.getClicked()):
+                self.handleClick(neighbor, False)
 
 class Game():
     def __init__(self, board, screenSize):
@@ -126,19 +155,21 @@ class Game():
     def getImage(self, tile):
         string = None
         if (tile.getClicked()):
-            pass
+            string = "TileExploded" if tile.getHasBomb() else str(tile.getNumAround())
         else:
             string = "TileFlag" if tile.getFlagged() else "BlankTile"
         return self.images[string]
 
     def handleClick(self, position, rightClick):
+        if (self.board.getLost()):
+            return
         index = position[1] // self.tileSize[1], position[0] // self.tileSize[0]
         tile = self.board.getTile(index)
         self.board.handleClick(tile, rightClick)
 
 if __name__ == '__main__':
     size = (16, 16)
-    prob = 0.5
+    prob = 0.1
     board = Board(size, prob)
     screenSize = (800, 800)
     game = Game(board, screenSize)
