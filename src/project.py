@@ -1,6 +1,8 @@
 import pygame
 import os
 import random
+from time import sleep
+pygame.mixer.init()
 
 class Tile():
     def __init__(self, hasBomb):
@@ -31,6 +33,8 @@ class Tile():
         return self.numAround
 
     def toggleFlag(self):
+        sound = pygame.mixer.Sound("Flag.wav")
+        sound.play()
         self.flagged = not self.flagged
 
     def click(self):
@@ -100,6 +104,8 @@ class Board():
             tile.toggleFlag()
             return
         tile.click()
+        clickSound = pygame.mixer.Sound("Click.wav")
+        clickSound.play()
         if (tile.getHasBomb()):
             self.lost = True
             return
@@ -131,6 +137,11 @@ class Game():
                     self.handleClick(position, rightClick)
             self.draw()
             pygame.display.flip()
+            if (self.board.getWon()):
+                sound = pygame.mixer.Sound("Win.wav")
+                sound.play()
+                sleep(3)
+                running = False
         pygame.quit()
 
     def draw(self):
@@ -168,8 +179,8 @@ class Game():
         self.board.handleClick(tile, rightClick)
 
 if __name__ == '__main__':
-    size = (16, 16)
-    prob = 0.1
+    size = (9, 9)
+    prob = 0.15
     board = Board(size, prob)
     screenSize = (800, 800)
     game = Game(board, screenSize)
