@@ -110,7 +110,11 @@ class Game():
             self.images[fileName.split(".")[0]] = image
 
     def getImage(self, tile):
-        string = "TileMine" if tile.getHasBomb() else str(tile.getNumAround())
+        string = None
+        if (tile.getClicked()):
+            pass
+        else:
+            string = "BlankTile"
         return self.images[string]
 
 if __name__ == '__main__':
