@@ -59,7 +59,7 @@ class Board():
 
     def getWon(self):
         return self.numNonBombs == self.numClicked
-
+    
     def setBoard(self):
         self.board = []
         for row in range(self.size[0]):
@@ -117,11 +117,12 @@ class Board():
                 self.handleClick(neighbor, False)
 
 class Game():
-    def __init__(self, board, screenSize):
+    def __init__(self, board, screenSize, gameState):
         self.board = board
         self.screenSize = screenSize
         self.tileSize = self.screenSize[0] // self.board.getSize()[1], self.screenSize[1] // self.board.getSize()[0]
         self.loadimages()
+        self.gameState = gameState
 
     def run(self):
         pygame.init
@@ -137,12 +138,29 @@ class Game():
                     self.handleClick(position, rightClick)
             self.draw()
             pygame.display.flip()
+            if (self.board.getLost()):
+                gameState = "lose"
+                self.drawEndScreen(gameState)
+                running = False
             if (self.board.getWon()):
-                sound = pygame.mixer.Sound("Win.wav")
-                sound.play()
-                sleep(3)
+                gameState = "win"
+                self.drawEndScreen(gameState)
                 running = False
         pygame.quit()
+
+    def drawEndScreen(self, gameState):
+        if gameState == "win":
+            loadImage = pygame.image.load(r"images/" + "YouWin.png").convert_alpha()
+            sound = pygame.mixer.Sound("Win.wav")
+            sound.play()
+        if gameState == "lose":
+            loadImage = pygame.image.load(r"images/" + "YouLose.png").convert_alpha()
+            sound = pygame.mixer.Sound("Bomb.wav")
+            sound.play()
+        winImage = pygame.transform.scale(loadImage, self.screenSize)
+        self.screen.blit(winImage, (0, 0))
+        pygame.display.flip()
+        sleep(5)
 
     def draw(self):
         topLeft = (0, 0)
@@ -179,9 +197,10 @@ class Game():
         self.board.handleClick(tile, rightClick)
 
 if __name__ == '__main__':
-    size = (9, 9)
-    prob = 0.15
+    size = (6, 6)
+    gameState = None
+    prob = 0.1
     board = Board(size, prob)
     screenSize = (800, 800)
-    game = Game(board, screenSize)
+    game = Game(board, screenSize, gameState)
     game.run()
