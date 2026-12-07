@@ -124,6 +124,15 @@ class Game():
         self.loadimages()
         self.gameState = gameState
 
+    def restartGame(self):
+        size = (6, 6)
+        gameState = None
+        prob = 0.1
+        board = Board(size, prob)
+        screenSize = (800, 800)
+        game = Game(board, screenSize, gameState)
+        game.run()
+
     def run(self):
         pygame.init
         self.screen = pygame.display.set_mode(self.screenSize)
@@ -132,6 +141,11 @@ class Game():
             for event in pygame.event.get():
                 if (event.type == pygame.QUIT):
                     running = False
+                if (event.type == pygame.KEYDOWN):
+                    if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
+                        self.restartGame()
+                    if event.key == pygame.K_ESCAPE:
+                        pygame.quit()
                 if (event.type == pygame.MOUSEBUTTONDOWN):
                     position = pygame.mouse.get_pos()
                     rightClick = pygame.mouse.get_pressed()[2]
@@ -141,12 +155,10 @@ class Game():
             if (self.board.getLost()):
                 gameState = "lose"
                 self.drawEndScreen(gameState)
-                running = False
+                
             if (self.board.getWon()):
                 gameState = "win"
                 self.drawEndScreen(gameState)
-                running = False
-        pygame.quit()
 
     def drawEndScreen(self, gameState):
         if gameState == "win":
