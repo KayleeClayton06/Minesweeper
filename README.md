@@ -1,7 +1,7 @@
 # MINESWEEPER
 
 ## Demo
-Demo Video: <URL>
+Demo Video: [https://youtu.be/qQDusBD42vE]
 
 ## GitHub Repository
 GitHub Repo: [https://github.com/KayleeClayton06/Minesweeper.git]
