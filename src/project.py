@@ -3,6 +3,7 @@ import os
 import random
 from time import sleep
 pygame.mixer.init()
+import sys
 
 class Tile():
     def __init__(self, hasBomb):
@@ -126,26 +127,36 @@ class Game():
 
     def restartGame(self):
         size = (6, 6)
-        gameState = None
+        gameState = "playing"
         prob = 0.1
         board = Board(size, prob)
         screenSize = (800, 800)
         game = Game(board, screenSize, gameState)
-        game.run()
+        game.run(gameState)
 
-    def run(self):
+    def run(self, gameState):
         pygame.init
         self.screen = pygame.display.set_mode(self.screenSize)
         running = True
         while running:
+            self.drawScreen(gameState)
             for event in pygame.event.get():
+                if (event.type == pygame.KEYDOWN):
+                    if event.type == pygame.KEYDOWN:
+                        if event.key == pygame.K_SPACE:
+                            gameState = "playing"
+                            pygame.display.flip()
+                            break
                 if (event.type == pygame.QUIT):
-                    running = False
+                    pygame.quit()
+                    sys.exit()
                 if (event.type == pygame.KEYDOWN):
                     if event.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
                         self.restartGame()
                     if event.key == pygame.K_ESCAPE:
+                        running = False
                         pygame.quit()
+                        sys.exit()
                 if (event.type == pygame.MOUSEBUTTONDOWN):
                     position = pygame.mouse.get_pos()
                     rightClick = pygame.mouse.get_pressed()[2]
@@ -154,13 +165,16 @@ class Game():
             pygame.display.flip()
             if (self.board.getLost()):
                 gameState = "lose"
-                self.drawEndScreen(gameState)
+                self.drawScreen(gameState)
                 
             if (self.board.getWon()):
                 gameState = "win"
-                self.drawEndScreen(gameState)
+                self.drawScreen(gameState)
 
-    def drawEndScreen(self, gameState):
+
+    def drawScreen(self, gameState):
+        if gameState == "open":
+            loadImage = pygame.image.load(r"images/" + "Open.png").convert_alpha()
         if gameState == "win":
             loadImage = pygame.image.load(r"images/" + "YouWin.png").convert_alpha()
             sound = pygame.mixer.Sound("Win.wav")
@@ -169,10 +183,13 @@ class Game():
             loadImage = pygame.image.load(r"images/" + "YouLose.png").convert_alpha()
             sound = pygame.mixer.Sound("Bomb.wav")
             sound.play()
-        winImage = pygame.transform.scale(loadImage, self.screenSize)
-        self.screen.blit(winImage, (0, 0))
-        pygame.display.flip()
-        sleep(5)
+        if not gameState == "playing":
+            newImage = pygame.transform.scale(loadImage, self.screenSize)
+            self.screen.blit(newImage, (0, 0))
+            pygame.display.flip()
+            sleep(5)
+        if gameState == "playing":
+            pass
 
     def draw(self):
         topLeft = (0, 0)
@@ -210,9 +227,9 @@ class Game():
 
 if __name__ == '__main__':
     size = (6, 6)
-    gameState = None
+    gameState = "open"
     prob = 0.1
     board = Board(size, prob)
     screenSize = (800, 800)
     game = Game(board, screenSize, gameState)
-    game.run()
+    game.run(gameState)
