@@ -126,9 +126,9 @@ class Game():
         self.gameState = gameState
 
     def restartGame(self):
-        size = (6, 6)
+        size = (9, 9)
         gameState = "playing"
-        prob = 0.1
+        prob = 0.15
         board = Board(size, prob)
         screenSize = (800, 800)
         game = Game(board, screenSize, gameState)
@@ -165,11 +165,23 @@ class Game():
             pygame.display.flip()
             if (self.board.getLost()):
                 gameState = "lose"
+                sound = pygame.mixer.Sound("Bomb.wav")
+                sound.play()
                 self.drawScreen(gameState)
-                
+                if not (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    running = False
+                    pygame.quit()
+                    sys.exit()
             if (self.board.getWon()):
                 gameState = "win"
+                sound = pygame.mixer.Sound("Win.wav")
+                sound.play()
                 self.drawScreen(gameState)
+                if not (pygame.K_RETURN, pygame.K_KP_ENTER):
+                    running = False
+                    pygame.quit()
+                    sys.exit()
+            
 
 
     def drawScreen(self, gameState):
@@ -177,12 +189,8 @@ class Game():
             loadImage = pygame.image.load(r"images/" + "Open.png").convert_alpha()
         if gameState == "win":
             loadImage = pygame.image.load(r"images/" + "YouWin.png").convert_alpha()
-            sound = pygame.mixer.Sound("Win.wav")
-            sound.play()
         if gameState == "lose":
             loadImage = pygame.image.load(r"images/" + "YouLose.png").convert_alpha()
-            sound = pygame.mixer.Sound("Bomb.wav")
-            sound.play()
         if not gameState == "playing":
             newImage = pygame.transform.scale(loadImage, self.screenSize)
             self.screen.blit(newImage, (0, 0))
@@ -226,9 +234,9 @@ class Game():
         self.board.handleClick(tile, rightClick)
 
 if __name__ == '__main__':
-    size = (6, 6)
+    size = (9, 9)
     gameState = "open"
-    prob = 0.1
+    prob = 0.15
     board = Board(size, prob)
     screenSize = (800, 800)
     game = Game(board, screenSize, gameState)
